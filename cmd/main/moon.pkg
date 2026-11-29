@@ -3,6 +3,7 @@ import {
   "riii111/agents-retro/features/interrupts",
   "riii111/agents-retro/features/messages",
   "riii111/agents-retro/features/permissions",
+  "riii111/agents-retro/features/rework",
   "riii111/agents-retro/features/skills",
   "riii111/agents-retro/features/tokens",
   "riii111/agents-retro/features/tools",

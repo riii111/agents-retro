@@ -8,6 +8,7 @@ async fn main {
     Some(("hooks", hooks)) => @hooks.run(hooks, now_ms)
     Some(("interrupts", interrupts)) => @interrupts.run(interrupts, now_ms)
     Some(("messages", messages)) => @messages.run(messages, home, now_ms)
+    Some(("agent-rework", rework)) => @rework.run(rework, now_ms)
     Some(("permissions", permissions)) =>
       @permissions.run(permissions, home, now_ms)
     Some(("skills", skills)) => @skills.run(skills, now_ms)
@@ -33,6 +34,7 @@ fn command(home : String) -> @argparse.Command {
       @interrupts.command(home),
       @messages.command(),
       @permissions.command(home),
+      @rework.command(),
       @skills.command(home),
       @tokens.command(home),
       @tools.command(home),

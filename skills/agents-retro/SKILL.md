@@ -14,6 +14,7 @@ Count what the owner typed to coding agents, find requests, corrections, and nud
 - Days to look back: 7 unless given.
 - Patterns file: a JSON object of category name to regex. Start from [patterns.example.json](references/patterns.example.json).
 - Output directory: one directory kept across runs, so each run can compare with the previous one.
+- Agent rework file (optional): a supplied [incident JSONL](references/agent-rework.md) from orchestrators. Use the same lookback as the message report; do not infer incidents from transcript roles.
 - Candidates file (optional): a JSON object of candidate name to regex, in the same syntax. Candidates are counted apart from the patterns.
 
 The regex syntax differs from Python and PCRE: `\d`, `\s`, and `\w` are not available, so use `[[:digit:]]`, `[[:space:]]`, and `[[:word:]]`, and write `-` inside a character class as `\-`.
@@ -52,6 +53,10 @@ The regex syntax differs from Python and PCRE: `\d`, `\s`, and `\w` are not avai
 4. For each finding, read the current state of the place to change before proposing, so the proposal does not repeat something that already exists.
    Prefer static mechanisms such as hooks, settings, and scripts; propose instruction files such as `CLAUDE.md` or `AGENTS.md` only when nothing else can fix it, and say that they are less reliable.
 5. Write the [report](#report) to `<dir>/<date>-report.md`.
+
+## Agent rework (optional)
+
+Run `agents-retro agent-rework --days <days> --input <agent-rework.jsonl>` only when the input was supplied through the configured evidence source. Report resolved, unresolved, and reopened incidents in a separate section, with the report's UTC period and evidence for any proposed improvement. Do not add them to owner message, session, or intervention counts. Distinguish absent or invalid input from a measured zero. A change in the count alone does not prove better quality: inspect evidence of reopens, regressions, and elapsed time where available.
 
 ## Report
 

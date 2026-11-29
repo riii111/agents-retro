@@ -1,0 +1,9 @@
+import {
+  "riii111/agents-retro/features/rework/analysis" @report,
+  "moonbitlang/core/argparse",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/string",
+  "moonbitlang/async/fs",
+}
+
+supported_targets = "+native"

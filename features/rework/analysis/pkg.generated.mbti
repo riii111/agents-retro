@@ -1,0 +1,13 @@
+// Generated using `moon info`, DON'T EDIT IT
+package "riii111/agents-retro/features/rework/analysis"
+
+// Values
+pub fn report(String, now_ms~ : Int64, days~ : Int64) -> Json raise
+
+// Errors
+
+// Types and methods
+
+// Type aliases
+
+// Traits

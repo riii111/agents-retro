@@ -62,6 +62,16 @@ agents-retro tokens --days 7 --limit 15
 
 Subagent logs are included. `tokens` and `skills` also read Codex logs; the others read Claude Code logs only.
 
+## Agent rework
+
+Use a separate incident log to see what an orchestrator handled without counting agent messages as owner interventions.
+
+```sh
+agents-retro agent-rework --days 7 --input agent-rework.jsonl
+```
+
+See the [incident log format](skills/agents-retro/references/agent-rework.md). The report counts resolved, unresolved, and reopened incidents separately from the owner report.
+
 ## Agent skills
 
 Copy either skill directory into your agent's skills directory, or reference it from your own skill:

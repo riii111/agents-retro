@@ -42,7 +42,9 @@ jobs:
           git diff --exit-code -- '*.mbti'
       - name: Test
         run: moon test
-      - name: Build native release
-        run: moon build --target native --release
+      - name: Build and verify release archive
+        run: |
+          version=$(sed -n 's/^version = "\([^"]*\)"$/\1/p' moon.mod)
+          bash scripts/build-release.sh "v$version" "$RUNNER_TEMP/agents-retro.tar.gz"
       - name: Test CLI
         run: moon cram test --release -- tests/cram

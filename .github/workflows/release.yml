@@ -42,13 +42,7 @@ jobs:
       - uses: cachix/install-nix-action@d9186cbdca7adedf113a159fa91f725a27866771 # v31
       - name: Install dependencies
         run: moon update
-      - name: Build native release
-        run: moon build --target native --release
-      - name: Package
-        run: |
-          mkdir dist
-          cp _build/native/release/build/cmd/main/main.exe dist/agents-retro
-          tar -C dist -czf "$ASSET" agents-retro
-          shasum -a 256 "$ASSET" > "$ASSET.sha256"
+      - name: Build and verify release archive
+        run: bash scripts/build-release.sh "$TAG" "$ASSET"
       - name: Upload to release
         run: gh release upload "$TAG" "$ASSET" "$ASSET.sha256" --clobber --repo "$GITHUB_REPOSITORY"

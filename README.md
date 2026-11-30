@@ -6,16 +6,30 @@ agents-retro reads local Claude Code and Codex logs to show what keeps interrupt
 
 ## Install
 
-Download the binary from the [latest release](https://github.com/riii111/agents-retro/releases/latest). It supports macOS (Apple silicon) and Linux (x86_64):
+Download the archive and checksum for the same tag from the [releases page](https://github.com/riii111/agents-retro/releases). The prebuilt binaries support macOS (Apple silicon) and glibc-based Linux (x86_64; tested on Ubuntu 24.04). The same steps update an existing install in `~/.local/bin`.
 
 ```sh
-target=darwin-arm64   # or linux-x86_64
-curl -fsSL "https://github.com/riii111/agents-retro/releases/latest/download/agents-retro-$target.tar.gz" | tar -xz
-mkdir -p ~/.local/bin
-install -m 755 agents-retro ~/.local/bin/agents-retro
+(
+  set -eu
+  tag=v0.1.3           # Set this to the release you want.
+  target=darwin-arm64  # Use linux-x86_64 on x86_64 Linux.
+  archive="agents-retro-$target.tar.gz"
+  base="https://github.com/riii111/agents-retro/releases/download/$tag"
+  tmpdir=$(mktemp -d)
+  trap 'rm -rf -- "$tmpdir"' EXIT
+  cd "$tmpdir"
+
+  curl -fsSLO "$base/$archive"
+  curl -fsSLO "$base/$archive.sha256"
+  shasum -a 256 -c "$archive.sha256"
+  tar -xzf "$archive"
+  test "$(./agents-retro --version)" = "${tag#v}"
+  mkdir -p "$HOME/.local/bin"
+  install -m 755 agents-retro "$HOME/.local/bin/agents-retro"
+)
 ```
 
-Add `~/.local/bin` to your `PATH` if needed.
+Add `~/.local/bin` to your `PATH` if needed. After updating, run `command -v agents-retro` to check that your shell is using this install, then run `agents-retro --version`.
 
 ## Repeated instructions
 

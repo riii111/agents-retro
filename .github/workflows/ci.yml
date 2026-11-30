@@ -46,5 +46,6 @@ jobs:
         run: |
           version=$(sed -n 's/^version = "\([^"]*\)"$/\1/p' moon.mod)
           bash scripts/build-release.sh "v$version" "$RUNNER_TEMP/agents-retro.tar.gz"
+          bash tests/install.sh "$version" "$RUNNER_TEMP/agents-retro.tar.gz"
       - name: Test CLI
         run: moon cram test --release -- tests/cram

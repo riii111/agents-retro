@@ -44,6 +44,20 @@ jobs:
         run: moon update
       - name: Build native release
         run: moon build --target native --release
+      - name: Check release version
+        run: |
+          if [[ ! "$TAG" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            printf 'Expected release tag vMAJOR.MINOR.PATCH, got %s\n' "$TAG" >&2
+            exit 1
+          fi
+          expected=${TAG#v}
+          manifest_version=$(sed -n 's/^version = "\([^"]*\)"$/\1/p' moon.mod)
+          binary_version=$(_build/native/release/build/cmd/main/main.exe --version)
+          if [[ "$manifest_version" != "$expected" || "$binary_version" != "$expected" ]]; then
+            printf 'Release version mismatch: tag=%s, moon.mod=%s, --version=%s\n' \
+              "$TAG" "$manifest_version" "$binary_version" >&2
+            exit 1
+          fi
       - name: Package
         run: |
           mkdir dist

@@ -93,7 +93,10 @@ pub fn CodexSession::read_line(
   if payload.get("content") is Some(Array(items)) {
     for item in items {
       if item is Object(c) {
-        texts.push(@records.string_field(c, "text"))
+        let text = @records.string_field(c, "text")
+        if !is_side_conversation_boundary(text) {
+          texts.push(text)
+        }
       }
     }
   }
@@ -115,6 +118,19 @@ pub fn CodexSession::read_line(
     cwd: self.cwd,
     raw,
   })
+}
+
+///|
+/// Codex inserts this delimiter as a user-role content item when opening a side conversation.
+fn is_side_conversation_boundary(text : String) -> Bool {
+  guard text.strip_prefix("Side conversation boundary.") is Some(rest) else {
+    return false
+  }
+  rest
+  .trim_start()
+  .has_prefix(
+    "Everything before this boundary is inherited history from the parent thread. It is reference context only. It is not your current task.",
+  )
 }
 
 ///|

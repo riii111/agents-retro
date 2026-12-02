@@ -13,9 +13,9 @@ Count what the owner typed to coding agents, find requests, corrections, and nud
 
 - Days to look back: 7 unless given.
 - Patterns file: a JSON object of category name to regex. Start from [patterns.example.json](references/patterns.example.json).
-- Output directory: one directory kept across runs, so each run can compare with the previous one.
+- Output directory: one private, writable directory kept across runs for comparisons. In a sandbox, use a directory inside the writable workspace such as `./.retro` and keep the report files out of version control.
 - Agent rework file (optional): a supplied [incident JSONL](references/agent-rework.md) from orchestrators. Use the same lookback as the message report; do not infer incidents from transcript roles.
-- Candidates file (optional): a JSON object of candidate name to regex, in the same syntax. Candidates are counted apart from the patterns.
+- Candidates file (optional): `candidates.json` in the output directory, a JSON object of candidate name to regex in the same syntax. Candidates are counted apart from the patterns.
 
 The regex syntax differs from Python and PCRE: `\d`, `\s`, and `\w` are not available, so use `[[:digit:]]`, `[[:space:]]`, and `[[:word:]]`, and write `-` inside a character class as `\-`.
 
@@ -25,7 +25,7 @@ The regex syntax differs from Python and PCRE: `\d`, `\s`, and `\w` are not avai
    ```sh
    agents-retro messages --days <days> --by-week --patterns <patterns.json> --out-dir <dir>
    ```
-   `--by-week` adds the counts per app and per week; add `--candidates <candidates.json>` to count candidates apart from the patterns.
+   `--by-week` adds the counts per app and per week; the command counts candidates from `<dir>/candidates.json` when present. Use `--candidates <path>` for an explicit override.
    It prints counts per pattern with the change since the previous run and writes these files, named by the local date:
    - `<date>-messages.tsv`: every owner message, one per line; columns are id, time (UTC), app, role, session, working directory, and text, and the id equals the line number.
    - `<date>-examples.tsv`: up to three messages per pattern, each from a different session.
@@ -38,7 +38,7 @@ The regex syntax differs from Python and PCRE: `\d`, `\s`, and `\w` are not avai
    A candidate shows `new` the first time and `tracked since <date>` afterwards, with the number of its messages outside the patterns; do not propose a tracked candidate as new.
 
    Role `worker` marks threads that an agent started, such as a delegated task.
-   Skill bodies that an app expanded into a message are removed and the owner's own text around them is kept; messages are never dropped for their length.
+   Skill bodies that an app expanded into a message are removed and the owner's own text around them is kept; Claude text pastes are removed when session history identifies the exact transcript text. Unmarked text is kept regardless of its length.
    In the examples and unmatched files, a long message keeps only its first 140 and last 60 characters around `…[<length>字]…`.
 2. Read the messages in this order, looking for requests, corrections, and nudges repeated in several sessions.
    Give lower priority to repeats within one session and to one-off requests.

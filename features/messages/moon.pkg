@@ -1,5 +1,6 @@
 import {
   "riii111/agents-retro/features/messages/analysis",
+  "riii111/agents-retro/shared/records",
   "riii111/agents-retro/logs/jsonl" @logfiles,
   "moonbitlang/core/argparse",
   "moonbitlang/core/encoding/utf8",

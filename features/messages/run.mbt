@@ -9,7 +9,17 @@ pub async fn run(
   let out_dir = matches.values["out-dir"][0]
   let since_ms = now_ms - days * 86_400_000L
   let by_week = matches.flags.get("by-week") == Some(true)
-  let candidates_path = matches.values.get("candidates").map(v => v[0])
+  let candidates_path = match matches.values.get("candidates") {
+    Some(paths) => Some(paths[0])
+    None => {
+      let path = "\{out_dir}/candidates.json"
+      if @fs.exists(path) {
+        Some(path)
+      } else {
+        None
+      }
+    }
+  }
 
   let today = local_date()
   let patterns = @analysis.parse_patterns(read_text(patterns_path))

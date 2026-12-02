@@ -6,6 +6,7 @@ struct RawMessage {
   session : String
   cwd : String
   raw : String
+  claude_uuid : String
 }
 
 ///|
@@ -36,6 +37,7 @@ pub fn claude_message(
   Some({
     ts: @records.string_field(d, "timestamp"),
     app: "claude",
+    claude_uuid: @records.string_field(d, "uuid"),
     role: if project.contains("-codex-worktrees-") {
       "worker"
     } else {
@@ -109,6 +111,7 @@ pub fn CodexSession::read_line(
   Some({
     ts: @records.string_field(d, "timestamp"),
     app: "codex",
+    claude_uuid: "",
     role: if src == "agent_created_thread" {
       "worker"
     } else {

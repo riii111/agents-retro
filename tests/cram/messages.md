@@ -274,3 +274,20 @@ $ rm out-plain/$today-*
 > main.exe messages --days 7 --patterns patterns.json --out-dir out-plain | grep -e ' vs ' -e 'was '
 Patterns (messages / sessions)  vs 2000-01-15: not compared (that run covered a different or unknown period)
 ```
+
+## 常設の候補ファイル
+
+`--out-dir` に置いた候補は毎回集計し、明示したファイルを優先する。
+
+```mooncram
+$ mkdir auto-candidates
+> cp candidates.json auto-candidates/
+> main.exe messages --days 18000 --patterns patterns.json --out-dir auto-candidates | grep '^  weather:'
+  weather: 1 / 1  (new; 1 messages outside the patterns)
+```
+
+```mooncram
+$ echo '{"replacement":"absent"}' > override.json
+> main.exe messages --days 18000 --patterns patterns.json --out-dir auto-candidates --candidates override.json | grep -E '^  (replacement|weather):'
+  replacement: 0 / 0  (new; 0 messages outside the patterns)
+```

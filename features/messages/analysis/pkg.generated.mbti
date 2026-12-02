@@ -62,6 +62,13 @@ pub(all) struct AppCount {
 
 type CandidateCount
 
+pub struct ClaudePasteIndex {
+  // private fields
+}
+pub fn ClaudePasteIndex::apply_to(Self, Array[RawMessage]) -> Unit
+pub fn ClaudePasteIndex::new(Array[RawMessage]) -> Self
+pub fn ClaudePasteIndex::record(Self, String, String, String) -> Unit
+
 pub struct CodexSession {
   session : String
   mut source : String?

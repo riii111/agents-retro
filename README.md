@@ -19,17 +19,19 @@ The [installer](scripts/install.sh) verifies the archive and version before repl
 Create `patterns.json` from [the example](skills/agents-retro/references/patterns.example.json), then run:
 
 ```sh
-agents-retro messages --days 7 --patterns patterns.json --out-dir ~/retro
+agents-retro messages --days 7 --patterns patterns.json --out-dir ./.retro
 ```
+
+Use a private, writable directory for the report files, which include conversation text. In a Claude Code sandbox, keep the directory inside the writable workspace and exclude it from version control. Reuse it each week for comparisons.
 
 Each pattern maps a category to a regular expression. Use `[[:digit:]]`, `[[:space:]]`, and `[[:word:]]` instead of `\d`, `\s`, and `\w`, and write `-` inside brackets as `\-`.
 
-The report counts matching messages and sessions and compares them with the previous run. Dated messages, examples, unmatched messages, and metrics are saved in the output directory. Agent-to-agent messages and app-inserted text, including expanded skill bodies, are excluded.
+The report counts matching messages and sessions and compares them with the previous run. Dated messages, examples, unmatched messages, and metrics are saved in the output directory. Agent-to-agent messages and app-inserted text, including expanded skill bodies, are excluded. When Claude Code records a text paste in prompt history, an exact match to the session transcript lets the report omit the pasted text and keep the surrounding request. Plain text without paste metadata stays in the report.
 
 Two options add detail:
 
 - `--by-week` shows the period and the counts per app and per week. Weeks are UTC and start on Monday.
-- `--candidates candidates.json` counts trial patterns, in the same format as `patterns.json`, apart from the real ones.
+- `candidates.json` in the output directory is loaded automatically. It holds trial patterns in the same format as `patterns.json`. Use `--candidates <path>` to load a different file.
 
 The comparison with the previous run is shown only when that run covered the same number of days, with or without these options. Times in the saved files are UTC.
 

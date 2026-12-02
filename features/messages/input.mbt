@@ -4,6 +4,7 @@ async fn read_logs(
   since_ms : Int64,
 ) -> Array[@analysis.RawMessage] {
   let rows = []
+  let sessions : Set[String] = Set([])
   for path in jsonl_files("\{home}/.claude/projects", depth=2) {
     if @logfiles.modified_before(path, since_ms) ||
       path.has_suffix("session-corrections.jsonl") {
@@ -19,9 +20,17 @@ async fn read_logs(
 
       if @analysis.claude_message(@utf8.decode_lossy(line), project~, session~)
         is Some(row) {
+        sessions.add(session)
         rows.push(row)
       }
     })
+  }
+
+  if !sessions.is_empty() {
+    // Paste history is optional, including in read-restricted sandboxes.
+    strip_claude_pastes("\{home}/.claude", sessions, rows, since_ms) catch {
+      _ => ()
+    }
   }
 
   for path in jsonl_files("\{home}/.codex/sessions", depth=4) {

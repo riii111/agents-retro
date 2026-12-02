@@ -20,7 +20,7 @@ pub fn command() -> @argparse.Command {
       OptionArg(
         "candidates",
         long="candidates",
-        about="JSON object of candidate name to regex, counted apart from the patterns",
+        about="Candidate pattern file (default: candidates.json in the output directory, if present)",
       ),
     ],
     flags=[

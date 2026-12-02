@@ -6,6 +6,16 @@ pub async fn modified_before(path : String, ms : Int64) -> Bool {
 
 ///|
 pub async fn each_line(path : String, handle : (BytesView) -> Unit) -> Unit {
+  each_line_async(path, line => handle(line))
+}
+
+///|
+/// Asynchronous handlers can look up data referenced by the current record
+/// before the reader advances to the next one.
+pub async fn each_line_async(
+  path : String,
+  handle : async (BytesView) -> Unit,
+) -> Unit {
   let file = @fs.open(path, mode=ReadOnly)
   defer file.close()
 

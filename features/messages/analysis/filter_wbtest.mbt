@@ -1,6 +1,14 @@
 ///|
 fn raw(ts : String, text : String, session~ : String = "s") -> RawMessage {
-  { ts, app: "claude", role: "main", session, cwd: "", raw: text, }
+  {
+    ts,
+    app: "claude",
+    role: "main",
+    session,
+    cwd: "",
+    raw: text,
+    claude_uuid: "",
+  }
 }
 
 ///|

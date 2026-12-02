@@ -5,19 +5,23 @@
 ```mooncram
 $ export HOME="$PWD/home"
 > cp -R "$TESTDIR/fixtures/pastes/." .
+> mv "$HOME/.claude/history.jsonl" valid-history
+> printf '[Pasted text #1]\377\n' > "$HOME/.claude/history.jsonl"
+> cat valid-history >> "$HOME/.claude/history.jsonl"
 > echo '{"paste":"反復|Cached"}' > patterns.json
 > main.exe messages --days 18000 --patterns patterns.json --out-dir out | grep -e '^Owner messages:' -e '^  paste:'
-Owner messages: 7 in 2 sessions (agent-to-agent messages excluded: 0)
-  paste: 1 / 1
+Owner messages: 8 in 2 sessions (agent-to-agent messages excluded: 0)
+  paste: 2 / 1
 ```
 
 ```mooncram
-$ cut -f7 out/*-messages.tsv
+$ cut -f7 out/*-messages.tsv | LC_ALL=C sort
+再送信
+再送信
+前 反復 後 Cached 文末
 前 後 文末
-照合不可
-再送信
-再送信
-欠落
-曖昧
 反復だけ
+曖昧
+欠落
+照合不可
 ```

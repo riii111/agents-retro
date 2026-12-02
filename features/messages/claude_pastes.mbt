@@ -13,21 +13,21 @@ async fn strip_claude_pastes(
   rows : Array[@analysis.RawMessage],
   since_ms : Int64,
 ) -> Unit {
-  let history = @fs.open("\{root}/history.jsonl", mode=ReadOnly)
-  defer history.close()
   let mut index : @analysis.ClaudePasteIndex? = None
-  while (history.read_until("\n") catch { _ => None }) is Some(line) {
-    guard line.contains("[Pasted text #") || line.contains("\\u") else {
-      continue
+  @logfiles.each_line_async("\{root}/history.jsonl", bytes => {
+    guard bytes.find(b"[Pasted text #") is Some(_) ||
+      bytes.find(b"\\u") is Some(_) else {
+      return
     }
+    let line = @utf8.decode(bytes) catch { _ => return }
     guard @records.parse_object(line) is Some(entry) &&
       @records.int_field(entry, "timestamp") >= since_ms else {
-      continue
+      return
     }
     let session = @records.string_field(entry, "sessionId")
     guard sessions.contains(session) &&
       entry.get("pastedContents") is Some(Object(pastes)) else {
-      continue
+      return
     }
     let display = @records.string_field(entry, "display")
     if resolve_pastes(root, display, pastes) is Some((expanded, typed)) {
@@ -41,7 +41,7 @@ async fn strip_claude_pastes(
       }
       turns.record(session, expanded, typed)
     }
-  }
+  })
   if index is Some(turns) {
     turns.apply_to(rows)
   }

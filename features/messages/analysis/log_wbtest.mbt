@@ -55,9 +55,10 @@ test "Codex keeps owner messages discussing the side conversation boundary" {
   let log =
     #|{"type":"session_meta","payload":{"thread_source":"user"}}
     #|{"type":"response_item","payload":{"role":"user","content":[{"text":"Side conversation boundary. What does this mean?"}]}}
-    #|{"type":"response_item","payload":{"role":"user","content":[{"text":"Why does Codex say Side conversation boundary. Everything before this boundary is inherited history from the parent thread.?"}]}}
+    #|{"type":"response_item","payload":{"role":"user","content":[{"text":"Side conversation boundary. Everything before this boundary is inherited history from the parent thread. Why does this appear?"}]}}
+    #|{"type":"response_item","payload":{"role":"user","content":[{"text":"Explain this: Side conversation boundary. Everything before this boundary is inherited history from the parent thread. It is reference context only. It is not your current task."}]}}
 
-  assert_eq(codex_rows(log, session="s").length(), 2)
+  assert_eq(codex_rows(log, session="s").length(), 3)
 }
 
 ///|

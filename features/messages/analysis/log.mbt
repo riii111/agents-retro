@@ -129,7 +129,7 @@ fn is_side_conversation_boundary(text : String) -> Bool {
   rest
   .trim_start()
   .has_prefix(
-    "Everything before this boundary is inherited history from the parent thread.",
+    "Everything before this boundary is inherited history from the parent thread. It is reference context only. It is not your current task.",
   )
 }
 

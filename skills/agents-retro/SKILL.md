@@ -1,13 +1,13 @@
 ---
 name: agents-retro
 description: |
-  Reviews recent Claude Code and Codex conversations to find instructions the owner keeps repeating, then proposes changes that remove the need to repeat them.
+  Reviews recent Claude Code and Codex conversations for repeated instructions and avoidable owner intervention in delegated work. Proposes evidence-backed improvements without penalizing useful conversations.
   Use for a weekly retro or when asked to look back on how agents were used.
 ---
 
 # Agents Retro
 
-Count what the owner typed to coding agents, find requests, corrections, and nudges repeated across sessions, and propose a mechanism that makes each one unnecessary.
+Find work the owner had to repeat or take back from an agent. Preserve voluntary technical conversations and decisions that belong to the owner.
 
 ## Inputs
 
@@ -37,7 +37,7 @@ The regex syntax differs from Python and PCRE: `\d`, `\s`, and `\w` are not avai
    The change since the previous run appears, with or without those options, only when that run covered the same number of days with the same clock; otherwise the output says it was not compared, and you must not compare by hand.
    A candidate shows `new` the first time and `tracked since <date>` afterwards, with the number of its messages outside the patterns; do not propose a tracked candidate as new.
 
-   Role `worker` marks threads that an agent started, such as a delegated task.
+   The role column is a discovery hint: Codex uses thread source; Claude uses a worktree path convention. It does not identify a responsible orchestrator or explain who needed to intervene.
    Skill bodies that an app expanded into a message are removed and the owner's own text around them is kept; Claude text pastes are removed when session history identifies the exact transcript text. Unmarked text is kept regardless of its length.
    In the examples and unmatched files, a long message keeps only its first 140 and last 60 characters around `…[<length>字]…`.
 2. Read the messages in this order, looking for requests, corrections, and nudges repeated in several sessions.
@@ -52,7 +52,8 @@ The regex syntax differs from Python and PCRE: `\d`, `\s`, and `\w` are not avai
    Leave adopted proposals out of this week's table, and show the adopted and unknown ones only when asked.
 4. For each finding, read the current state of the place to change before proposing, so the proposal does not repeat something that already exists.
    Prefer static mechanisms such as hooks, settings, and scripts; propose instruction files such as `CLAUDE.md` or `AGENTS.md` only when nothing else can fix it, and say that they are less reliable.
-5. Write the [report](#report) to `<dir>/<date>-report.md`.
+5. For delegation-related messages or a requested case, apply the [owner conversation review](references/owner-conversations.md). Use existing assignment and outcome evidence when available; no new tags or incident log are required.
+6. Write the [report](#report) to `<dir>/<date>-report.md`.
 
 ## Agent rework (optional)
 
@@ -71,9 +72,9 @@ Then a table with one row per proposal, in this order of columns:
 In a Japanese report, name the columns 繰り返していたこと｜提案｜発言数｜該当セッション数. Translate them for other languages.
 
 - Every row uses that same period, and every number is one the command printed; do not estimate or recount by hand.
-- Add a proposal only when the evidence supports it; do not fill the table to reach a number of rows.
+- Add a proposal only when the evidence supports it. Repetition alone does not make voluntary discussion or an owner-reserved decision a problem; do not fill the table to reach a number of rows.
 - When a difference between apps is the reason for a proposal, add the messages and sessions per app and that app's total sessions below the table, in one or two lines, from the `By app` section.
-- Give details such as examples and message ids only when asked.
+- Give details such as examples and message ids for this counts table only when asked. Keep qualitative owner-conversation findings in a separate section with compact evidence references; do not add them to the counts.
 
 ## Constraints
 

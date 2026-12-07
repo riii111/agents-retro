@@ -75,5 +75,5 @@ See the [incident log format](skills/agents-retro/references/agent-rework.md). T
 
 Copy either skill directory into your agent's skills directory, or reference it from your own skill:
 
-- [agents-retro](skills/agents-retro/SKILL.md): review repeated instructions and propose ways to stop repeating them.
+- [agents-retro](skills/agents-retro/SKILL.md): review repeated instructions. For delegated work, the same skill [reviews owner–worker and owner–orchestrator conversations](skills/agents-retro/references/owner-conversations.md): what the owner had to take back, which decisions rightly stayed with them, and which discoveries helped. No new logging or CLI options are required.
 - [permission-analyze](skills/permission-analyze/SKILL.md): interpret permission reports and propose settings improvements.

@@ -267,3 +267,43 @@ test "refused paths drop the backslash of an escaped quote and keep escaped spac
   assert_true(output.contains("    1  ~/Library/Application Support/app\n"))
   assert_true(output.contains("    1  /var/data/x\n"))
 }
+
+///|
+test "classified and legacy events share command counts and distinct sessions" {
+  let report = @analysis.Report::new(home="/home/me")
+  read_events(
+    report,
+    (
+      #|{"time":"1970-01-01T00:00:00+0000","event":"PermissionRequest","tool":"Bash","session":"a","command":"git status"}
+      #|{"time":"1970-01-01T00:00:00+0000","event":"PermissionRequest","tool":"Bash","session":"a","classification":{"head":"git status","shape":"single command"}}
+      #|{"time":"1970-01-01T00:00:00+0000","event":"PermissionRequest","tool":"Bash","session":"b","classification":{"head":"git status","shape":"compound"},"unsandboxed":true}
+      #|{"time":"1969-12-31T23:59:59+0000","event":"PermissionRequest","tool":"Bash","classification":{"head":"git status","shape":"single command"}}
+      #|{"time":"1970-01-01T00:00:00+0000","event":"PermissionDenied","tool":"Bash","classification":{"head":"new_Tool-1.2","shape":"variable assignment","cause":"rule"}}
+    ),
+  )
+  let output = report.format(days=7L, records=0, limit=15)
+  assert_true(output.contains("    3  git status  (2 sessions)"))
+  assert_true(
+    output.contains(
+      "    2  single command\n    1  compound (rerun outside the sandbox)",
+    ),
+  )
+  assert_true(output.contains("    1  rule | new_Tool-1.2  (1 sessions)"))
+}
+
+///|
+test "invalid classifications cannot expose raw commands, reasons or arbitrary labels" {
+  let report = @analysis.Report::new(home="/home/me")
+  read_events(
+    report,
+    (
+      #|{"time":"1970-01-01T00:00:00+0000","event":"PermissionDenied","tool":"Bash","classification":null,"command":"git PRIVATE","reason":"blocked [PRIVATE]"}
+      #|{"time":"1970-01-01T00:00:00+0000","event":"PermissionDenied","tool":"Bash","classification":{"head":"git PRIVATE","shape":"PRIVATE","cause":"rule: PRIVATE"}}
+      #|{"time":"1970-01-01T00:00:00+0000","event":"PermissionDenied","tool":"Bash","classification":{"head":"PRIVATE12345678901234567890123456"}}
+      #|{"time":"1970-01-01T00:00:00+0000","event":"PermissionDenied","tool":"Bash","classification":{"head":"$PRIVATE"}}
+    ),
+  )
+  let output = report.format(days=7L, records=0, limit=15)
+  assert_false(output.contains("PRIVATE"))
+  assert_true(output.contains("    4  unknown | unknown  (1 sessions)"))
+}

@@ -20,7 +20,7 @@ async fn main {
 }
 
 ///|
-const VERSION = "0.1.3"
+const VERSION = "0.2.0"
 
 ///|
 fn command(home : String) -> @argparse.Command {

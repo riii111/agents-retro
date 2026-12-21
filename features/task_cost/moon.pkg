@@ -1,0 +1,16 @@
+import {
+  "riii111/agents-retro/cli/options",
+  "riii111/agents-retro/features/task_cost/analysis",
+  "riii111/agents-retro/logs/jsonl" @logfiles,
+  "riii111/agents-retro/shared/clock",
+  "moonbitlang/core/argparse",
+  "moonbitlang/core/encoding/utf8",
+  "moonbitlang/core/string",
+  "moonbitlang/async/fs",
+}
+
+supported_targets = "+native"
+
+import {
+  "moonbitlang/async",
+} for "wbtest"

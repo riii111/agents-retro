@@ -61,6 +61,8 @@ agents-retro tokens --days 7 --limit 15
 
 Subagent logs are included. `tokens` and `skills` also read Codex logs; the others read Claude Code logs only.
 
+For a task breakdown, use `agents-retro task-cost --days 7`. It combines the usage logs with local Crew records and optional task assignments and billing records. See the [task cost guide](skills/agents-retro/references/task-cost.md) for the input format and its limits.
+
 ## Agent rework
 
 Use a separate incident log to see what an orchestrator handled without counting agent messages as owner interventions.

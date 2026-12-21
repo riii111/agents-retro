@@ -6,6 +6,7 @@ import {
   "riii111/agents-retro/features/rework",
   "riii111/agents-retro/features/skills",
   "riii111/agents-retro/features/tokens",
+  "riii111/agents-retro/features/task_cost",
   "riii111/agents-retro/features/tools",
   "moonbitlang/core/argparse",
   "moonbitlang/core/env",

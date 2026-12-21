@@ -13,6 +13,7 @@ async fn main {
       @permissions.run(permissions, home, now_ms)
     Some(("skills", skills)) => @skills.run(skills, now_ms)
     Some(("tokens", tokens)) => @tokens.run(tokens, now_ms)
+    Some(("task-cost", task_cost)) => @task_cost.run(task_cost, now_ms)
     Some(("tools", tools)) => @tools.run(tools, now_ms)
     _ => fail("a subcommand is required")
   }
@@ -37,6 +38,7 @@ fn command(home : String) -> @argparse.Command {
       @rework.command(),
       @skills.command(home),
       @tokens.command(home),
+      @task_cost.command(home),
       @tools.command(home),
     ],
   )

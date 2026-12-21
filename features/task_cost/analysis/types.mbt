@@ -11,12 +11,6 @@ priv struct Assignment {
 }
 
 ///|
-priv struct Owner {
-  manager : String
-  phase : String
-} derive(Eq, Hash)
-
-///|
 priv struct Usage {
   session : String
   turn : String
@@ -58,7 +52,7 @@ pub struct Report {
   priv since : String
   priv assignments : Array[Assignment]
   priv parents : Map[String, String]
-  priv owners : Map[String, Set[Owner]]
+  priv owners : Map[String, Set[String]]
   priv responses : Map[(String, String), Usage]
   priv conflicts : Set[(String, String)]
   priv mut missing : Int32

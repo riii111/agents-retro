@@ -108,10 +108,10 @@ pub fn Report::new(input : String, since~ : String) -> Report raise {
 ///|
 pub fn Report::read_crew(self : Report, input : String, kind~ : String) -> Unit {
   guard @records.parse_object(input) is Some(root) else { return }
-  let (session, detail, phase) = if kind == "launch" {
-    (string_value(root, "threadId"), root.get("request"), "")
+  let (session, detail) = if kind == "launch" {
+    (string_value(root, "threadId"), root.get("request"))
   } else {
-    (string_value(root, "reviewer"), root.get("candidate"), "")
+    (string_value(root, "reviewer"), root.get("candidate"))
   }
   guard !session.is_empty() &&
     detail is Some(Object(detail)) &&
@@ -120,5 +120,5 @@ pub fn Report::read_crew(self : Report, input : String, kind~ : String) -> Unit 
     !manager.is_empty() else {
     return
   }
-  self.owners.get_or_init(session, () => Set([])).add({ manager, phase, })
+  self.owners.get_or_init(session, () => Set([])).add(manager)
 }

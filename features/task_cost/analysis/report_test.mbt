@@ -154,3 +154,52 @@ test "Claude and Codex response ids are independent and conflicting crew referen
     ),
   )
 }
+
+///|
+test "manual turns retain distinct crew task references" {
+  let report = @analysis.Report::new(
+    (
+      #|{"parents":[{"manager":"a","parent":"p","evidence":"hierarchy"},{"manager":"b","parent":"p","evidence":"hierarchy"}],"assignments":[{"source":"codex","session":"a","turn":"t","parent":"p","phase":"review","attempt":"1","outcome":"success","evidence":"task"},{"source":"codex","session":"b","turn":"t","parent":"p","phase":"review","attempt":"1","outcome":"success","evidence":"task"}]}
+    ),
+    since="2026-01-01T00:00:00Z",
+  )
+  for session in ["a", "b"] {
+    report.read_crew(
+      "{\"threadId\":\"\{session}\",\"request\":{\"documentRefs\":[\"\{session}\"]}}",
+      kind="launch",
+    )
+    let log = report.codex_log(session~)
+    log.read_line(
+      "{\"timestamp\":\"2026-10-01T00:00:00Z\",\"type\":\"token_usage_record\",\"payload\":{\"response_id\":\"\{session}\",\"turn_id\":\"t\",\"usage\":{\"input_tokens\":2,\"cached_input_tokens\":1,\"cache_write_input_tokens\":0,\"output_tokens\":1}}}",
+    )
+  }
+  let output = report.to_json(days=7L).stringify()
+  assert_true(output.contains("\"manager\":\"a\",\"phase\":\"review\""))
+  assert_true(output.contains("\"manager\":\"b\",\"phase\":\"review\""))
+  assert_false(output.contains("\"responses\":2"))
+}
+
+///|
+test "usage records without a usable payload or usage are counted as missing" {
+  let report = @analysis.Report::new("{}", since="2026-01-01T00:00:00Z")
+  let log = report.codex_log(session="s")
+  for
+    line in [
+      (
+        #|{"timestamp":"2026-10-01T00:00:00Z","type":"token_usage_record","payload":null}
+      ),
+      (
+        #|{"timestamp":"2026-10-01T00:00:00Z","type":"token_usage_record","payload":{"usage":null}}
+      ),
+      (
+        #|{"timestamp":"2026-10-01T00:00:00Z","type":"token_usage_record","payload":{}}
+      ),
+      (
+        #|{"timestamp":"2026-10-01T00:00:00Z","type":"event_msg","payload":{}}
+      ),
+    ] {
+    log.read_line(line)
+  }
+  let output = report.to_json(days=7L).stringify()
+  assert_true(output.contains("\"missing_usage_records\":3"))
+}

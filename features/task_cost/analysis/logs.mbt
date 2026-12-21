@@ -65,6 +65,7 @@ pub fn Log::read_line(self : Log, line : StringView) -> Unit {
     return
   }
   guard data is Some(Object(data)) && data.get("usage") is Some(Object(usage)) else {
+    self.report.missing += 1
     return
   }
   let id = if self.source == "codex" {

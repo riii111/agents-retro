@@ -26,7 +26,7 @@ pub fn Report::to_json(self : Report, days~ : Int64) -> Json raise {
     if assignment.source == "codex" &&
       self.owners.get(assignment.session) is Some(owners) {
       for owner in owners {
-        if self.parents.get(owner.manager) is Some(parent) &&
+        if self.parents.get(owner) is Some(parent) &&
           parent != assignment.parent {
           fail("assignment conflicts with crew parent mapping")
         }
@@ -55,13 +55,14 @@ pub fn Report::to_json(self : Report, days~ : Int64) -> Json raise {
         assigned = true
       }
     }
-    if !assigned &&
-      key.0 == "codex" &&
+    if key.0 == "codex" &&
       self.owners.get(row.session) is Some(owners) &&
       owners.length() == 1 {
       for owner in owners {
-        manager = owner.manager
-        parent = self.parents.get(manager).unwrap_or("")
+        manager = owner
+        if !assigned {
+          parent = self.parents.get(manager).unwrap_or("")
+        }
       }
     }
     let group = { parent, manager, phase, attempt, outcome, model: row.model, }
